@@ -22,6 +22,20 @@ class Auth {
         }
     }
 
+    // Praktikum 13: token CSRF untuk form yang mengubah data.
+    public static function csrfToken() {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf_token'];
+    }
+
+    public static function verifyCsrf($token) {
+        return is_string($token)
+            && !empty($_SESSION['csrf_token'])
+            && hash_equals($_SESSION['csrf_token'], $token);
+    }
+
     public static function requireRole($role) {
         self::requireLogin();
         // PERBAIKAN no. 2 terhadap modul: akses DITOLAK hanya bila role

@@ -16,6 +16,14 @@
         footer { background: #eee; padding: 10px 20px; text-align: center; }
         .error { color: #b00020; }
         .sukses { color: #1f6f54; }
+        .artikel-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+        .artikel-tools input[type="search"] { min-width: 260px; padding: 8px; }
+        .artikel-tools select { padding: 8px; }
+        .artikel-table { border-collapse: collapse; width: 100%; }
+        .artikel-table th, .artikel-table td { border: 1px solid #ccc; padding: 6px; text-align: left; vertical-align: top; }
+        #pagination { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 14px; }
+        #pagination button { padding: 6px 10px; cursor: pointer; }
+        #pagination button.active-page { background: #1f6f54; color: #fff; font-weight: bold; }
     </style>
 </head>
 <body>

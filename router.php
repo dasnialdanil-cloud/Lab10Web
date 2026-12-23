@@ -12,9 +12,24 @@ if ($path === '' || $path === '/') {
     $path = '/';
 }
 
-// File nyata (mobil.php, form_input.php, mahasiswa.php, dsb.) dilayani langsung.
+// File nyata dilayani langsung. Praktikum 13: prefix /Lab10Web sudah
+// dilepas di atas, jadi file PHP API dan aset JS harus dimuat dari path
+// hasil stripping, bukan URI asli yang tidak ada di document root.
 if ($path !== '/' && is_file(__DIR__ . $path)) {
-    return false;
+    if (str_ends_with($path, '.php')) {
+        require __DIR__ . $path;
+        return true;
+    }
+    $mime = [
+        'js' => 'application/javascript',
+        'css' => 'text/css',
+        'png' => 'image/png',
+        'jpg' => 'image/jpeg',
+        'svg' => 'image/svg+xml',
+    ][pathinfo($path, PATHINFO_EXTENSION)] ?? 'application/octet-stream';
+    header('Content-Type: ' . $mime);
+    readfile(__DIR__ . $path);
+    return true;
 }
 
 $_SERVER['PATH_INFO'] = ($path === '/') ? '/artikel/index' : $path;

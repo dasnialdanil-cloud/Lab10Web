@@ -206,3 +206,26 @@ Perbaikan/penyesuaian lain:
   USING PASSWORD('');`).
 - **Pengujian tanpa Apache:** dipakai PHP built-in server dengan
   `router.php` yang meniru rewrite `.htaccess` (mengisi `PATH_INFO`).
+
+## Praktikum 13 — Testing, Debugging, Performa, Usability, Pagination AJAX
+
+- Endpoint JSON: `api/artikel-list.php?q=&page=&per_page=` dengan prepared
+  statement, validasi halaman, pilihan `per_page` 5/10/20, dan respons
+  `success`, `data`, `pagination`.
+- Frontend: `assets/js/artikel-list.js` memakai Fetch API, debounce 350 ms,
+  reset ke halaman 1 saat kata kunci berubah, tombol pagination bernomor,
+  status loading/kosong/gagal, dan `textContent` untuk data server.
+- Daftar artikel memiliki render awal server-side agar tetap berisi data
+  sebelum JavaScript berjalan.
+- Form hapus artikel dilindungi token CSRF (`Auth::csrfToken()` dan
+  `Auth::verifyCsrf()`).
+- Migrasi indeks: `migration_p13_pagination.sql`.
+- Pengujian otomatis: `tests/test_praktikum13.py` (22 pemeriksaan
+  fungsional dan AJAX). Ringkasan hasil: `TEST-REPORT-P13.md`.
+
+Jalankan pengujian setelah aplikasi dan database lokal aktif:
+
+```bash
+php -S 127.0.0.1:8080 router.php
+BASE_URL=http://127.0.0.1:8080 python3 tests/test_praktikum13.py
+```

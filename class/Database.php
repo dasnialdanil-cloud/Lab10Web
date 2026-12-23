@@ -10,7 +10,8 @@ class Database {
             $config["host"],
             $config["username"],
             $config["password"],
-            $config["db_name"]
+            $config["db_name"],
+            $config["port"] ?? 3306
         );
 
         if ($this->conn->connect_error) {
@@ -104,6 +105,35 @@ class Database {
         $stmt = $this->conn->prepare("DELETE FROM artikel WHERE id = ?");
         $stmt->bind_param("i", $id);
         return $stmt->execute();
+    }
+
+    // Praktikum 13: pencarian + pagination AJAX.
+    // LIKE wildcard dari input pengguna di-escape agar % dan _ diperlakukan
+    // sebagai karakter biasa. LIMIT/OFFSET tetap prepared statement.
+    public function searchArtikel($keyword, $page, $perPage) {
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword);
+        $like = '%' . $escaped . '%';
+        $offset = ($page - 1) * $perPage;
+
+        $countStmt = $this->conn->prepare(
+            "SELECT COUNT(*) AS total FROM artikel WHERE judul LIKE ? ESCAPE '!'"
+        );
+        $countStmt->bind_param("s", $like);
+        $countStmt->execute();
+        $total = (int)$countStmt->get_result()->fetch_assoc()['total'];
+        $countStmt->close();
+
+        $stmt = $this->conn->prepare(
+            "SELECT id, judul, isi, created_at FROM artikel " .
+            "WHERE judul LIKE ? ESCAPE '!' " .
+            "ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?"
+        );
+        $stmt->bind_param("sii", $like, $perPage, $offset);
+        $stmt->execute();
+        $items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+
+        return ['items' => $items, 'total' => $total];
     }
 
     public function close() {
